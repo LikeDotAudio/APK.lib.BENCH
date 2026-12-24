@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | LIB.BENCH architecture |
+| [INTERFACES.md](INTERFACES.md) | APK.lib.BENCH — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — LIB.BENCH |
 <!-- /wiki:index -->
