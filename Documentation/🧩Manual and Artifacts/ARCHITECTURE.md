@@ -9,8 +9,9 @@ apkaudio-bench = { path = "../../../LIBRARY/LIB.BENCH/SRC" }
 ```
 
 Current users: `PLUGIN.VISA/SRC/Cargo.toml` and
-`NODE.BareMetal/SRC/Core/ORCHESTRATOR.hunter.VISA/Cargo.toml`. The `apkaudio_visa` crate
-re-exports `device_doc` under its old name.
+`NODE.BareMetal/SRC/Core/ORCHESTRATOR.hunter.VISA/Cargo.toml` take it by the Git tag
+`bench-v2.0.0`; `NODE.BareMetal/SRC/Core/Cargo.toml` and the engine workspace patch it back to the
+local path. The `apkaudio_visa` crate re-exports `device_doc` under its old name.
 
 ## Parts
 

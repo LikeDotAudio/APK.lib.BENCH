@@ -6,8 +6,8 @@ LIB.BENCH is not shipped on its own. It is compiled into the binaries that depen
   APK.audio monorepo at `PODS/POD.THICK/LIBRARY/LIB.BENCH`.
 - **Build:** standalone (`cargo test` in `SRC/` — the one check; `serde_json` is the only
   dependency), and as a member of the Cargo workspace at `PODS/POD.THICK/DISCOVERY.Engine/SRC`
-  through the link `SRC/members/LIB.BENCH`. PLUGIN.VISA takes it by git `rev` (patched back to the
-  local path in the engine); the orchestrator by relative path.
+  through the link `SRC/members/LIB.BENCH`. PLUGIN.VISA and the orchestrator's VISA hunter take it by git
+  tag `bench-v2.0.0` (patched back to the local path in the engine and Core workspaces).
 - **Images:** the build stages that compile the workspace copy `PODS/POD.THICK/LIBRARY/LIB.BENCH/SRC`
   into the image: `PODS/POD.THICK/NODE.BareMetal/Docker/Dockerfile` and
   `PODS/POD.databus/DATABUS.Broker.MQTT/Docker/Dockerfile`. Only `SRC/` is copied; the root

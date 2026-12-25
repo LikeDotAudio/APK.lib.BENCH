@@ -10,20 +10,20 @@ instruments, what counts as a button press — lives here, once, and in neither 
 1. **A reader of the bench does not inherit what it takes to drive one.** The only dependency is
    `serde_json` (`SRC/Cargo.toml:16`). No socket, no async runtime, no VISA driver.
 2. **One device, one retained document.** A device is one JSON object on its node, not ~30 leaf
-   topics. `put` (`SRC/src/device_doc.rs:62`) and `patch` (`SRC/src/device_doc.rs:74`) always
+   topics. `put` (`SRC/src/device_doc.rs:80`) and `patch` (`SRC/src/device_doc.rs:92`) always
    publish the whole document. The old leaf names survive only in `LEGACY_LEAVES`
    (`SRC/src/device_doc.rs:42`) so a migrating publisher can wipe them once.
 3. **An absent key means nothing to say.** Empty strings and nulls are pruned before publishing
-   (`pruned`, `SRC/src/device_doc.rs:56`).
+   (`pruned`, `SRC/src/device_doc.rs:142`).
 4. **Unreachable is dead; trust decays.** A verification is believed for `VERIFIED_TTL_SECS` = 300 s
-   (`SRC/src/device_doc.rs:145`). A document with no `verified_at` is never fresh (`is_fresh`,
-   `SRC/src/device_doc.rs:218`). A document found on the retained tree at boot is adopted without
-   its trust (`adopt`, `SRC/src/device_doc.rs:284`). A rescan withdraws all presence at once
-   (`distrust_fields`, `SRC/src/device_doc.rs:258`).
-5. **Identity is the serial, never the address.** `same_instrument` (`SRC/src/device_doc.rs:187`)
+   (`SRC/src/device_doc.rs:205`). A document with no `verified_at` is never fresh (`is_fresh`,
+   `SRC/src/device_doc.rs:282`). A document found on the retained tree at boot is adopted without
+   its trust (`adopt`, `SRC/src/device_doc.rs:345`). A rescan withdraws all presence at once
+   (`distrust_fields`, `SRC/src/device_doc.rs:322`).
+5. **Identity is the serial, never the address.** `same_instrument` (`SRC/src/device_doc.rs:251`)
    requires a matching usable serial, or matching make and model when neither side has one; an
    answer with no identity is never the instrument. A placeholder serial such as `0` is not an
-   identity (`usable_serial`, `SRC/src/device_doc.rs`, the contract's `is_placeholder_serial`). The rule is published as data in `SRC/vectors/usable_serial.json`, which every copy (this crate; NODE.BareMetal's Python) tests against.
+   identity (`usable_serial`, `SRC/src/device_doc.rs:232`, the contract's `is_placeholder_serial`). The rule is published as data in `SRC/vectors/usable_serial.json`, which every copy (this crate; NODE.BareMetal's Python) tests against.
 6. **A device id names where the instrument is, not the order it was heard in.** `dev_id`
    (`SRC/src/dev_id.rs:27`) reads it off the VISA resource: a GPIB or serial address is a cable and
    names the device; a LAN address is a lease, so a LAN instrument is named for its serial.
@@ -37,5 +37,4 @@ instruments, what counts as a button press — lives here, once, and in neither 
 
 ## Where it breaks them
 
-- NODE.BareMetal's `instrument_launcher.py` still has its own `usable_serial` with a wider placeholder list (`null`, `-`) and upper-casing — a drift `SRC/vectors/usable_serial.json` now names; aligning it is handed off.
 - The free functions in `device_doc` use one process-global `DocStore`; a component that wants isolation must create its own `DocStore` (`DocStore::new()`) and pass it.
