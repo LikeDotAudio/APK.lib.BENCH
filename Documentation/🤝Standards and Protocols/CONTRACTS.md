@@ -60,3 +60,40 @@ Directory given by the caller: `<library>/<family>/<model directory>/`.
 ## External standards
 
 VISA resource strings (`TCPIP`, `GPIB`, `ASRL`, `USB`) and the IEEE 488.2 `*IDN?` identity answer.
+
+## Crate and fields
+
+| Item | Kept at |
+|---|---|
+| Crate `apkaudio-bench` 2.0.0, edition 2024; the only dependency is `serde_json` 1 | `SRC/Cargo.toml:1-15` |
+| `Declared { dtype, model, manufacturer, notes, resource, listen_only, on_connect }` | `SRC/src/declared.rs:35-46` |
+
+## Device id, other forms
+
+- `hpib<board>,<primary>` reads the same as `gpib...` (`SRC/src/dev_id.rs:82`).
+- A USB serial is read only from a resource with five or more `::` parts (`src/dev_id.rs:53-59`).
+- `TCPIP::<host>::<port>::SOCKET` with a usable serial gives `Dev<serial>` (`:67-75`).
+- A resource of no known form becomes the whole text, with each unsafe character changed to `_` (`:76`, `:95-100`).
+
+## Sheet rules
+
+- A `gui` folder is not a model (`src/declared.rs:77-81`, `:119`).
+- The sheet is the first `*.gui` file in the model folder, in name order (`:82-92`). A file that is not JSON is skipped (`:100-105`).
+- `declared` without `resource` declares no instrument here. The `_komand/declared.json` override is read by the VISA plugin, not by this crate (`:156-163`).
+- A declared sheet without `type` is skipped, and a log line with the prefix `[instrument-gui]` says so (`:164-167`). An `on_connect` name that the KOMAND table does not hold is also logged and skipped (`:180-185`).
+- The list is sorted by type, then model (`:202`).
+
+## Trust rules
+
+- `same_instrument`: an answer with `error`, or without a model, is never the instrument. The model must match. A usable serial must match without regard to case. With no serial in the document, a known make must match (`src/device_doc.rs:251-275`).
+- `is_fresh`: `verified_at` is unix seconds, at most 300 s old and not in the future (`:282-287`).
+- `claims_presence`: `connected` or `reachable` is `1` or `true` (`:290-293`).
+
+## Test data formats
+
+`SRC/vectors/usable_serial.json`: `comment`, `version` (1), `placeholders` (strings), `identities` (`raw`, `usable`, optional `why`). The test also reads `contracts/vectors/identity.json` (`deviceId` cases) when a parent folder holds it (`src/device_doc.rs:388-412`). `SRC/fixtures/library/` is a small instrument library for the tests.
+
+## Audit coverage
+
+Read completely: `SRC/Cargo.toml`, the five files in `SRC/src/`, `SRC/vectors/usable_serial.json`, the three files in `SRC/fixtures/library/INSTRUMENT.Router/HP_3235` and `INSTRUMENT.DMM/34401A`, `.gitignore`.
+Not read: `README.md` and the other pages in `Documentation/`. The consumers of the crate are in other repositories and were not checked here.
